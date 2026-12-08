@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT Dubber Studio — ដប់ប៊ីងខ្មែរ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f2f5;
+      --bg-hover: #e9ecf1;
+      --border: #e2e6ed;
+      --border-strong: #d0d7e2;
+      --text-primary: #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --accent: #3b6ea5;
+      --accent-hover: #2f5a89;
+      --accent-soft: #ebf3fa;
+      --success: #2e7d5b;
+      --success-soft: #e9f5ef;
+      --warning: #b7791f;
+      --warning-soft: #fef6e7;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      border: 1px solid #d5e5f5;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #cde8da;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    main {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 28px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .video-stage {
+      position: relative;
+      background: #141820;
+      border-radius: var(--radius-md);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .video-placeholder {
+      text-align: center;
+      color: #cbd5e1;
+      padding: 24px;
+      max-width: 380px;
+    }
+
+    .video-placeholder svg {
+      width: 40px;
+      height: 40px;
+      color: #8fa6c2;
+      margin-bottom: 10px;
+    }
+
+    .video-placeholder p {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+
+    .video-placeholder span {
+      font-size: 12px;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .subtitle-overlay {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 20, 28, 0.78);
+      backdrop-filter: blur(4px);
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 88%;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sub-km {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .sub-zh {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .controls-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--bg-hover);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #cfe0f2;
+    }
+
+    button.soft:hover {
+      background: #dfecf8;
+    }
+
+    .sliders-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .sliders-wrap { grid-template-columns: 1fr; }
+    }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .console-box {
+      background: #1b2028;
+      color: #d6dee8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      height: 175px;
+      overflow-y: auto;
+      border: 1px solid #2c3340;
+    }
+
+    .log-line { margin-bottom: 4px; }
+    .log-time { color: #7e8fa6; margin-right: 8px; }
+    .log-tag-ok { color: #6ee7b7; }
+    .log-tag-info { color: #93c5fd; }
+    .log-tag-warn { color: #fcd34d; }
+
+    .tabs {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-radius: 5px;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      font-weight: 600;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .pipeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .step-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .step-item.done .step-num {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #b7dfc9;
+    }
+
+    .step-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 500;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .badge.done {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #cde8da;
+    }
+
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .sub-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--bg-subtle);
+      transition: border-color 0.15s ease;
+    }
+
+    .sub-row.active-row {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sub-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .timecode {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-surface);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .zh-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .km-input {
+      width: 100%;
+      font-family: 'Kantumruy Pro', sans-serif;
+      font-size: 13.5px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .export-bar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">MT</div>
+      <div>
+        <div class="brand-title">MT Dubber Studio — ដប់ប៊ីងរឿងចិនជាភាសាខ្មែរ</div>
+        <div class="brand-sub">បំបែកសំឡេងនិយាយ និងរក្សាភ្លេងដើម (BGM Preservation) ដោយស្វ័យប្រវត្តិ</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="status-pill"><span class="status-dot"></span> BGM Engine រួចរាល់</span>
+      <button class="soft" onclick="document.getElementById('videoFile').click()">+ នាំចូលវីដេអូ</button>
+      <input type="file" id="videoFile" class="hidden-input" accept="video/*" onchange="handleVideoUpload(event)" />
+    </div>
+  </header>
+
+  <main>
+    <div class="column">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ផ្ទាំងមើលវីដេអូ និងសាកល្បងសំឡេង (Preview)</div>
+          <span class="badge" id="videoFileName">គម្រូ: Chinese_Drama_EP01.mp4</span>
+        </div>
+        <div class="card-body">
+          <div class="video-stage" id="videoStage">
+            <video id="videoPlayer" controls></video>
+            <div class="video-placeholder" id="videoPlaceholder">
+              <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <p>ទាញវីដេអូរឿងចិនដាក់ទីនេះ ឬចុចប៊ូតុងនាំចូល</p>
+              <span>គាំទ្រ MP4, MKV, MOV • រក្សាសំឡេងភ្លេង និង SFX ដើម 100%</span>
+              <button class="primary" onclick="document.getElementById('videoFile').click()">ជ្រើសរើសឯកសារវីដេអូ</button>
+            </div>
+            <div class="subtitle-overlay" id="subOverlay">
+              <div class="sub-km" id="overlayKm">តើលោកម្ចាស់ពិតជាចង់ចាកចេញនៅយប់នេះមែនទេ?</div>
+              <div class="sub-zh" id="overlayZh">公子，你今晚真的要离开这里吗？</div>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button class="primary" onclick="previewCurrentLine()">▶ សាកស្តាប់សំឡេងខ្មែរ</button>
+              <button onclick="stopSpeech()">■ បញ្ឈប់</button>
+            </div>
+            <div class="btn-group">
+              <button onclick="prevLine()">‹ ឃ្លាមុន</button>
+              <button onclick="nextLine()">ឃ្លាបន្ទាប់ ›</button>
+            </div>
+          </div>
+
+          <div class="sliders-wrap">
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>សំឡេងភ្លេងដើម (BGM)</span>
+                <span class="slider-val" id="bgmVal">85%</span>
+              </div>
+              <input type="range" min="0" max="100" value="85" oninput="updateSlider('bgmVal', this.value, 'កម្រិតភ្លេងដើម (BGM)')" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>កាត់បន្ថយសំឡេងនិយាយចិន</span>
+                <span class="slider-val" id="vocalCutVal">92%</span>
+              </div>
+              <input type="range" min="0" max="100" value="92" oninput="updateSlider('vocalCutVal', this.value, 'កម្រិតកាត់សំឡេងនិយាយដើម')" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>សំឡេងបញ្ចូលខ្មែរ (Khmer AI)</span>
+                <span class="slider-val" id="khmerVolVal">100%</span>
+              </div>
+              <input type="range" min="0" max="120" value="100" oninput="updateSlider('khmerVolVal', this.value, 'សំឡេងបញ្ចូលខ្មែរ')" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">កំណត់ហេតុប្រព័ន្ធ (Diagnostics Log)</div>
+          <button style="padding: 4px 10px; font-size: 12px;" onclick="clearLogs()">សម្អាត</button>
+        </div>
+        <div class="card-body" style="padding-top: 12px;">
+          <div class="console-box" id="consoleLog"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+        <div class="card-header">
+          <div class="tabs">
+            <button class="tab-btn active" id="tabBtnPipeline" onclick="switchTab('pipeline')">Pipeline ដំណើរការ</button>
+            <button class="tab-btn" id="tabBtnSubtitles" onclick="switchTab('subtitles')">អត្ថបទបកប្រែ (Subtitles)</button>
+          </div>
+          <button class="primary" onclick="runFullPipeline()">ចាប់ផ្តើមបកប្រែ & បញ្ចូលសំឡេង</button>
+        </div>
+
+        <div class="card-body" style="flex: 1;">
+          <div class="tab-panel active" id="panelPipeline">
+            <div class="form-grid">
+              <div class="field">
+                <label>ម៉ូដែលបំបែកសំឡេង (Vocal Separator)</label>
+                <select id="sepModel" onchange="addLog('info', 'ប្តូរម៉ូដែលបំបែកសំឡេងទៅ៖ ' + this.value)">
+                  <option value="Demucs v4 (រក្សាភ្លេងច្បាស់បំផុត)">Demucs v4 (រក្សាភ្លេងច្បាស់បំផុត)</option>
+                  <option value="UVR-MDX-Net Inst HQ">UVR-MDX-Net Inst HQ</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>សំឡេងបញ្ចូលខ្មែរ (Khmer Voice Profile)</label>
+                <select id="voiceProfile" onchange="addLog('info', 'ជ្រើសរើសសំឡេង៖ ' + this.value)">
+                  <option value="សំឡេងនារី (សុភាព - រឿងភាគបុរាណ)">សំឡេងនារី (សុភាព - រឿងភាគបុរាណ)</option>
+                  <option value="សំឡេងបុរស (ម៉ឺងម៉ាត់ - តួឯកប្រុស)">សំឡេងបុរស (ម៉ឺងម៉ាត់ - តួឯកប្រុស)</option>
+                  <option value="សំឡេងធម្មជាតិ (រឿងសម័យ)">សំឡេងធម្មជាតិ (រឿងសម័យ)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>រចនាប័ទ្មបកប្រែ (Translation Tone)</label>
+                <select id="transTone">
+                  <option value="រឿងភាគបុរាណចិន (ពាក្យរាជស័ព្ទ/គួរសម)">រឿងភាគបុរាណចិន (ពាក្យរាជស័ព្ទ/គួរសម)</option>
+                  <option value="រឿងសម័យទំនើប (ភាសានិយាយធម្មជាតិ)">រឿងសម័យទំនើប (ភាសានិយាយធម្មជាតិ)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>តុល្យភាពសំឡេងភ្លេង (Auto-Ducking)</label>
+                <select id="duckingMode">
+                  <option value="បន្ថយភ្លេងស្រាលពេលតួនិយាយ (-6dB)">បន្ថយភ្លេងស្រាលពេលតួនិយាយ (-6dB)</option>
+                  <option value="រក្សាកម្រិតភ្លេងដើមថេរ (0dB)">រក្សាកម្រិតភ្លេងដើមថេរ (0dB)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pipeline-steps">
+              <div class="step-item done" id="step1">
+                <div class="step-info">
+                  <div class="step-num">1</div>
+                  <div>
+                    <div class="step-name">បំបែកសំឡេងនិយាយ និងភ្លេងដើម (Stem Separation)</div>
+                    <div class="step-desc">រក្សាទុក Track ភ្លេង (BGM) និងសំឡេងបរិយាកាស (SFX) ដោយឡែក</div>
+                  </div>
+                </div>
+                <span class="badge done" id="badge1">រួចរាល់</span>
+              </div>
+
+              <div class="step-item done" id="step2">
+                <div class="step-info">
+                  <div class="step-num">2</div>
+                  <div>
+                    <div class="step-name">ស្រង់អត្ថបទភាសាចិន (Chinese ASR + Timecode)</div>
+                    <div class="step-desc">ចាប់យកឃ្លានិយាយ និងកំណត់វិនាទីយ៉ាងជាក់លាក់</div>
+                  </div>
+                </div>
+                <span class="badge done" id="badge2">រួចរាល់</span>
+              </div>
+
+              <div class="step-item done" id="step3">
+                <div class="step-info">
+                  <div class="step-num">3</div>
+                  <div>
+                    <div class="step-name">បកប្រែភាសាចិន ➔ ខ្មែរ (Context-Aware Translation)</div>
+                    <div class="step-desc">សម្រួលប្រយោគឱ្យត្រូវតាមបរិបទរឿង និងប្រវែងមាត់តួអង្គ</div>
+                  </div>
+                </div>
+                <span class="badge done" id="badge3">រួចរាល់</span>
+              </div>
+
+              <div class="step-item done" id="step4">
+                <div class="step-info">
+                  <div class="step-num">4</div>
+                  <div>
+                    <div class="step-name">បង្កើតសំឡេងខ្មែរ និងលាយជាមួយភ្លេងដើម (Final Mix)</div>
+                    <div class="step-desc">បញ្ចូលសំឡេងខ្មែរលើ Track ភ្លេងដើមដោយគ្មានសំឡេងរំខាន</div>
+                  </div>
+                </div>
+                <span class="badge done" id="badge4">រួចរាល់</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panelSubtitles">
+            <div class="sub-list" id="subtitleList"></div>
+            <div class="export-bar">
+              <button onclick="addNewSubtitleLine()">+ បន្ថែមឃ្លាថ្មី</button>
+              <div class="btn-group">
+                <button onclick="exportSRT()">ទាញយក .SRT</button>
+                <button class="primary" onclick="exportProjectJSON()">រក្សាទុកគម្រោង (.JSON)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const subtitles = [
+      {
+        id: 1,
+        time: "00:00:02,100 --> 00:00:05,800",
+        zh: "公子，你今晚真的要离开这里吗？",
+        km: "តើលោកម្ចាស់ពិតជាចង់ចាកចេញនៅយប់នេះមែនទេ?"
+      },
+      {
+        id: 2,
+        time: "00:00:06,400 --> 00:00:10,200",
+        zh: "京城局势已变，我必须连夜赶回去。",
+        km: "ស្ថានការណ៍នៅរាជធានីប្រែប្រួលហើយ ខ្ញុំត្រូវតែប្រញាប់ត្រឡប់ទៅវិញទាំងយប់។"
+      },
+      {
+        id: 3,
+        time: "00:00:11,000 --> 00:00:14,900",
+        zh: "不管发生什么，我都会在这里等你回来。",
+        km: "មិនថាមានរឿងអ្វីកើតឡើងទេ ខ្ញុំនឹងរង់ចាំលោកត្រឡប់មកវិញនៅទីនេះជានិច្ច។"
+      },
+      {
+        id: 4,
+        time: "00:00:15,500 --> 00:00:19,200",
+        zh: "保重自己，等风波平息我便来接你。",
+        km: "ថែរក្សាខ្លួនផង ពេលព្យុះភ្លៀងស្ងប់ទៅវិញ ខ្ញុំនឹងមកទទួលនាង។"
+      }
+    ];
+
+    let activeIndex = 0;
+
+    function nowTime() {
+      const d = new Date();
+      return d.toTimeString().split(' ')[0];
+    }
+
+    function addLog(type, message) {
+      const box = document.getElementById('consoleLog');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      const tagClass = type === 'ok' ? 'log-tag-ok' : type === 'warn' ? 'log-tag-warn' : 'log-tag-info';
+      const tagText = type === 'ok' ? '[SUCCESS]' : type === 'warn' ? '[NOTICE]' : '[INFO]';
+      line.innerHTML = `<span class="log-time">${nowTime()}</span><span class="${tagClass}">${tagText}</span> ${message}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLogs() {
+      document.getElementById('consoleLog').innerHTML = '';
+      addLog('info', 'បានសម្អាតកំណត់ហេតុប្រព័ន្ធ។');
+    }
+
+    function renderSubtitles() {
+      const list = document.getElementById('subtitleList');
+      list.innerHTML = '';
+      subtitles.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'sub-row' + (idx === activeIndex ? ' active-row' : '');
+        row.onclick = () => selectLine(idx);
+        row.innerHTML = `
+          <div class="sub-row-top">
+            <span class="timecode">#${idx + 1} • ${item.time}</span>
+            <button style="padding: 3px 9px; font-size: 12px;" onclick="event.stopPropagation(); selectLine(${idx}); previewCurrentLine();">▶ ស្តាប់</button>
+          </div>
+          <div class="zh-text">${item.zh}</div>
+          <input type="text" class="km-input" value="${item.km}" oninput="updateKmText(${idx}, this.value)" />
+        `;
+        list.appendChild(row);
+      });
+      updateOverlay();
+    }
+
+    function selectLine(idx) {
+      activeIndex = idx;
+      renderSubtitles();
+    }
+
+    function updateKmText(idx, val) {
+      subtitles[idx].km = val;
+      if (idx === activeIndex) updateOverlay();
+    }
+
+    function updateOverlay() {
+      const item = subtitles[activeIndex];
+      if (!item) return;
+      document.getElementById('overlayKm').textContent = item.km;
+      document.getElementById('overlayZh').textContent = item.zh;
+    }
+
+    function prevLine() {
+      activeIndex = (activeIndex - 1 + subtitles.length) % subtitles.length;
+      renderSubtitles();
+    }
+
+    function nextLine() {
+      activeIndex = (activeIndex + 1) % subtitles.length;
+      renderSubtitles();
+    }
+
+    function previewCurrentLine() {
+      const item = subtitles[activeIndex];
+      if (!item) return;
+      addLog('info', `កំពុងអានឃ្លាទី #${activeIndex + 1}: "${item.km}"`);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(item.km);
+        utter.lang = 'km-KH';
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        addLog('warn', 'បានបញ្ឈប់ការសាកស្តាប់សំឡេង។');
+      }
+    }
+
+    function updateSlider(id, val, label) {
+      document.getElementById(id).textContent = val + '%';
+      addLog('info', `កែសម្រួល ${label} ទៅ ${val}%`);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabBtnPipeline').classList.toggle('active', tab === 'pipeline');
+      document.getElementById('tabBtnSubtitles').classList.toggle('active', tab === 'subtitles');
+      document.getElementById('panelPipeline').classList.toggle('active', tab === 'pipeline');
+      document.getElementById('panelSubtitles').classList.toggle('active', tab === 'subtitles');
+    }
+
+    function handleVideoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const video = document.getElementById('videoPlayer');
+      video.src = url;
+      video.style.display = 'block';
+      document.getElementById('videoPlaceholder').style.display = 'none';
+      document.getElementById('videoFileName').textContent = file.name;
+      addLog('ok', `បាននាំចូលវីដេអូ "${file.name}" (${(file.size / (1024 * 1024)).toFixed(1)} MB)`);
+    }
+
+    function runFullPipeline() {
+      addLog('info', 'ចាប់ផ្តើមដំណើរការបំបែកសំឡេង និងរក្សាភ្លេងដើម (BGM)...');
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step' + i).classList.remove('done');
+        const b = document.getElementById('badge' + i);
+        b.classList.remove('done');
+        b.textContent = 'កំពុងដំណើរការ...';
+      }
+
+      const messages = [
+        'ជំហានទី 1៖ បំបែក Track ភ្លេងដើម (BGM) ដោយជោគជ័យ។',
+        'ជំហានទី 2៖ ស្រង់អត្ថបទភាសាចិន និងវិនាទីរួចរាល់។',
+        'ជំហានទី 3៖ បកប្រែអត្ថបទទៅជាភាសាខ្មែររួចរាល់។',
+        'ជំហានទី 4៖ លាយសំឡេងបញ្ចូលខ្មែរជាមួយភ្លេងដើមរួចរាល់ 100%!'
+      ];
+
+      messages.forEach((msg, index) => {
+        setTimeout(() => {
+          const stepNum = index + 1;
+          document.getElementById('step' + stepNum).classList.add('done');
+          const b = document.getElementById('badge' + stepNum);
+          b.classList.add('done');
+          b.textContent = 'រួចរាល់';
+          addLog('ok', msg);
+        }, (index + 1) * 550);
+      });
+    }
+
+    function addNewSubtitleLine() {
+      const nextNum = subtitles.length + 1;
+      subtitles.push({
+        id: nextNum,
+        time: `00:00:${15 + nextNum * 4},000 --> 00:00:${18 + nextNum * 4},500`,
+        zh: "请输入新的中文字幕...",
+        km: "សូមបញ្ចូលអត្ថបទបកប្រែភាសាខ្មែរនៅទីនេះ..."
+      });
+      activeIndex = subtitles.length - 1;
+      renderSubtitles();
+      addLog('info', `បានបន្ថែមឃ្លាទី #${nextNum}`);
+    }
+
+    function exportSRT() {
+      const srt = subtitles.map((s, i) => `${i + 1}
+${s.time}
+${s.km}
+`).join('
+');
+      downloadFile(srt, 'khmer_dub_subtitles.srt', 'text/plain;charset=utf-8');
+      addLog('ok', 'បានទាញយកឯកសារអក្សររត់ khmer_dub_subtitles.srt');
+    }
+
+    function exportProjectJSON() {
+      const data = JSON.stringify({
+        project: "MT Dubber Studio Khmer",
+        bgmVolume: document.getElementById('bgmVal').textContent,
+        vocalSuppression: document.getElementById('vocalCutVal').textContent,
+        khmerVoiceVolume: document.getElementById('khmerVolVal').textContent,
+        subtitles
+      }, null, 2);
+      downloadFile(data, 'mt_dubber_khmer_project.json', 'application/json');
+      addLog('ok', 'បានរក្សាទុកឯកសារគម្រោង mt_dubber_khmer_project.json');
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    renderSubtitles();
+    addLog('ok', 'ប្រព័ន្ធ MT Dubber Studio បានបើកដំណើរការដោយជោគជ័យ។');
+    addLog('info', 'មុខងាររក្សាភ្លេងដើម (BGM Preservation) ត្រូវបានបើកជាស្រេច។');
+  </script>
+</body>
+</html>
